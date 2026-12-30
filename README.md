@@ -1,5 +1,7 @@
 # RC Ferry
 
+[![Release](https://img.shields.io/github/v/release/dlx-jz/rc-ferry?include_prereleases)](https://github.com/dlx-jz/rc-ferry/releases) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+
 A 3D-printable, three-motor radio-controlled passenger ferry, 960 mm long. It has a V-hull, a lift-off cabin, three brushed 550 motors, two rudders and an overhanging stern deck. The print files fit a 220 x 220 x 220 mm printer such as the Flashforge Adventurer 5M.
 
 ![Finished ferry](docs/view-finished.png)
@@ -58,6 +60,17 @@ Main sizes are at the top of `cad/cad.py`.
 Original CAD. The layout was inspired by videos of a scratch-built ferry by RC Boat Batam Tutorial ([motors and wiring](https://www.youtube.com/shorts/3jlhBS-gbN0), [cabin](https://www.youtube.com/shorts/9MMcHsf0pVo)). This project is not affiliated with that channel, and all dimensions are our own.
 
 If you build one or spot a mistake, open an issue.
+
+## Help wanted
+
+This is an early design and pull requests are welcome. Most useful right now:
+
+- Print and assembly reports, even for one part
+- Float tests: weight, balance point, how it sits in the water
+- Leak, cooling and motor suggestions from people who build RC boats
+- Cleaner prints: fewer supports, less filament
+
+Start with the [open issues](https://github.com/dlx-jz/rc-ferry/issues) or read [CONTRIBUTING.md](CONTRIBUTING.md). A star helps others find the project.
 
 ## Licence
 
