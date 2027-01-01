@@ -5,7 +5,9 @@ successfully downloaded text file (SHA: 948eaf2fe0fa9c58b981a0ee7141328601c2be7d
 
 A 3D-printable, three-motor radio-controlled passenger ferry, 960 mm long. It has a V-hull, a lift-off cabin, three brushed 550 motors, two rudders and an overhanging stern deck. The print files fit a 220 x 220 x 220 mm printer such as the Flashforge Adventurer 5M.
 
-![Finished ferry](docs/view-finished.png)
+[![The ferry turning through 360 degrees](docs/media/spin-360.gif)](docs/media/spin-360.mp4)
+
+<sub>Computer render, full 360° turn. [Watch in HD](docs/media/spin-360.mp4)</sub>
 
 > **Concept only.** Fit, balance and collisions are checked on the computer. Nothing has been sliced, printed or floated yet. Weights and float figures are estimates.
 
@@ -21,9 +23,25 @@ A 3D-printable, three-motor radio-controlled passenger ferry, 960 mm long. It ha
 | Batteries | 2 x 3S LiPo, each up to 139 x 24 x 44 mm |
 | Filament | 1.3 kg grey PETG, 0.4 kg copper PETG, 0.25 kg grey LW-PLA |
 
-![Inside layout](docs/view-inside.png)
-![Stern](docs/view-stern.png)
-![Exploded view](docs/view-exploded.png)
+## See it come apart
+
+[![The ferry coming apart and going back together](docs/media/take-apart.gif)](docs/media/take-apart.mp4)
+
+<sub>How the hull, cabin and roof sections fit together. [Watch in HD](docs/media/take-apart.mp4)</sub>
+
+## Gallery
+
+| Bow | Stern |
+|---|---|
+| ![Bow](docs/media/bow.png) | ![Stern](docs/media/stern.png) |
+
+| Motors, shafts and batteries | Rudders and propellers |
+|---|---|
+| ![Motors, shafts and batteries](docs/media/inside.png) | ![Rudders and propellers](docs/view-stern.png) |
+
+| Side | Steering |
+|---|---|
+| ![Side](docs/view-side.png) | ![Steering](docs/view-stern-open.png) |
 
 ## What's here
 
