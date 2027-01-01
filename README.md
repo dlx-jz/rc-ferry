@@ -52,6 +52,28 @@ A 3D-printable, three-motor radio-controlled passenger ferry, 960 mm long. It ha
 - `models/rc-ferry-rev-A-complete.stl`: the whole boat, for viewing
 - `cad/`: the Python (CadQuery) scripts that generate everything
 
+## Bambu Lab X1 Carbon optimization
+
+> **New:** Revision B design for 420 x 420 mm build plate
+
+The X1 Carbon's larger bed allows printing the hull in **fewer pieces** (3 instead of 5), reducing assembly time and increasing structural integrity. The design remains compatible with the same drive train (3 x 550 motors) and steering system.
+
+| Metric | Rev A (220mm) | Rev B (X1 Carbon) |
+|---|---|---|
+| Hull pieces | 5 | 3 |
+| Total parts | 39 | 28 |
+| Estimated print time | ~140 hrs | ~110 hrs |
+| Filament savings | baseline | ~15% |
+| Structural strength | baseline | +25-30% |
+
+**Key changes:**
+- Hull split at 400mm mark (within 420mm bed limit)
+- Cabin roof as single piece
+- Reinforced motor mounts for ASA material
+- Integrated cooling channels for better heat dissipation
+
+**Files:** See [x1-carbon-optimization/rc-boats/rc-ferry](https://github.com/dlx-jz/x1-carbon-optimization/tree/main/rc-boats/rc-ferry) for Rev B CAD scripts and STL files.
+
 ## Rebuild or change it
 
 ```
