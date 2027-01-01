@@ -1,9 +1,11 @@
 """Triple-550 fast ferry, rev A. x=0 transom, +x forward, y port, z up from keel. mm."""
-import cadquery as cq, numpy as np, math
+import cadquery as cq, numpy as np, math, os
 from scipy.interpolate import PchipInterpolator as P
 V=cq.Vector
 T=2.4; DECK=92.0; RAIL=2.5; LOA=900.
-SEG=[0,200,373,548,720,900]
+X2D=os.environ.get('PRINTER','').lower()=='x2d'      # PRINTER=x2d: fewer, longer hull pieces for a 256 x 256 x 260 mm printer
+SEG=[0,232,472,720,900] if X2D else [0,200,373,548,720,900]
+J1=SEG[1]; BH=246 if X2D else 233                 # first joint, shaft bulkhead
 def box(x0,x1,y0,y1,z0,z1): return cq.Solid.makeBox(x1-x0,y1-y0,z1-z0,V(x0,y0,z0))
 def cyl(p,d,r,h): return cq.Solid.makeCylinder(r,h,V(*p),V(*d))
 def f(xs,ys): return P(xs,ys,extrapolate=True)
@@ -71,7 +73,7 @@ kit={}
 for n,(y,d) in LINE.items():
     u=ax(d); s0=62
     sl=cyl(pt(y,d,s0),u,6.6,150).fuse(cq.Solid.makeCone(5,6.6,8,V(*pt(y,d,s0-8)),V(*u)))
-    hull=hull.fuse(sl.intersect(box(0,199.99,-90,90,-60,60)))
+    hull=hull.fuse(sl.intersect(box(0,J1-.01,-90,90,-60,60)))
 for n,(y,d) in LINE.items(): hull=hull.cut(cyl(pt(y,d,10),ax(d),4.15,300))
 def blade(k,sgn,R=18):
     ws=[]
@@ -104,14 +106,15 @@ def mount(y,d,w=42):
     b=b.rotate(V(0,0,0),V(0,1,0),-a).translate(p)
     return b.intersect(C2)
 _f=box(200,360.6,-120,120,-80,160); prt['motor_mount_port']=mount(OY,D['o']).intersect(_f); prt['motor_mount_starboard']=mount(-OY,D['o']).intersect(_f); prt['motor_mount_centre']=mount(0,D['c'])
-bh=box(233,238,-56,56,0,44).intersect(C2)
+bh=box(BH,BH+5,-56,56,0,44).intersect(C2)
 for n,(y,d) in LINE.items(): bh=bh.cut(cyl(pt(y,d,100),ax(d),4.2,200))
 prt['shaft_bulkhead']=bh
 # joint rings
 def ring(x0,x1):
     q=.7 if x0>700 else .35; r=cav_off(q).intersect(box(x0,x1,-120,120,-5,DECK-T-.3)).cut(cav_off(q+2.6,DECK).intersect(box(x0-1,x1+1,-120,120,-5,DECK+5)))
     return r.cut(box(x0-1,x1+1,-79,79,DECK-T-12,DECK+9))
-RINGS={'joint_ring_1':(188,212),'joint_ring_2':(361,385),'joint_ring_3':(536,560),'joint_ring_4':(708,719.9),'joint_ring_stern':(.1,10)}
+RINGS={'joint_ring_1':(220,244),'joint_ring_2':(460,484),'joint_ring_3':(708,719.9),'joint_ring_stern':(.1,10)} if X2D else {'joint_ring_1':(188,212),'joint_ring_2':(361,385),'joint_ring_3':(536,560),'joint_ring_4':(708,719.9),'joint_ring_stern':(.1,10)}
+RB=(219.5,244.5) if X2D else (360.5,385.5)         # ring that passes the battery trays
 for k,(a,b) in RINGS.items():
     r=ring(a,b)
     if k=='joint_ring_1':
@@ -145,19 +148,20 @@ prt['servo_mount']=sm
 for s,n in((1,'port'),(-1,'starboard')):
     A=V(SX0+10.5,s*17,49);B=V(RX,s*(RY+24),50); kit['pushrod_'+n]=cq.Solid.makeCylinder(1,(B-A).Length,A,B-A)
 # batteries + trays
-BX=(216,356)
+BX=(247,387) if X2D else (216,356)      # X2D: just ahead of joint ring 1
 for s,n in((1,'port'),(-1,'starboard')):
     y0,y1=62.9,87.9; g=lambda a,b,c,d,e,h:(box(a,b,c,d,e,h) if s>0 else box(a,b,-d,-c,e,h))
     kit['battery_'+n]=g(BX[0]+1,BX[1]-1,y0+.3,y1-.3,28.5,72)
     t=g(BX[0]-2,BX[1]+2,61.2,100,0,37).cut(g(BX[0]-.5,BX[1]+.5,y0-.2,y1+6,28,60)).cut(g(BX[0]+12,BX[1]-12,40,100,31.5,60))
-    for x in(244,310): t=t.cut(g(x,x+18,50,100,24,26.5))
+    for x in(BX[0]+28,BX[0]+94): t=t.cut(g(x,x+18,50,100,24,26.5))
     t=t.intersect(C2)
-    prt['battery_tray_'+n]=t.cut(cav_off(.0).cut(cav_off(3.1,DECK)).intersect(box(360.5,385.5,-120,120,0,60)))
+    prt['battery_tray_'+n]=t.cut(cav_off(.0).cut(cav_off(3.1,DECK)).intersect(box(RB[0],RB[1],-120,120,0,60)))
 # electronics tray
 C3=cav_off(.7); et=box(440,532,-120,120,27,29.6).intersect(C3).cut(box(439,533,-3,3,20,24))
 for x in(450,506):
     for y in(-52,-18,18,52): et=et.cut(box(x,x+16,y-1.6,y+1.6,20,40))
 for y in(-35,35): et=et.fuse(box(440,532,y-1.2,y+1.2,0,27.2).intersect(C3))
+if X2D: et=et.cut(cav_off(.0).cut(cav_off(3.3,DECK)).intersect(box(459.5,484.5,-120,120,0,60)))   # clears joint ring 2
 prt['electronics_tray']=et
 for i,y in enumerate((-35,0,35)): kit[f'esc_{i+1}']=box(462,498,y-14,y+14,29.8,48)
 kit['receiver']=box(505,531,-23.5,23.5,29.8,45)
@@ -244,7 +248,7 @@ for i,x in enumerate((290,610)):
     for y in(-60,60): s=s.cut(cyl((x-1,y,-50),(1,0,0),4.1,12))
     prt[f'stand_{"aft" if i==0 else "fwd"}']=s
 for i,(a,b) in enumerate(zip(SEG[:-1],SEG[1:])): prt[f'hull_{i+1}']=hull.intersect(box(a,b+(5 if b==900 else 0),-130,130,-80,160))
-_r=prt.pop('joint_ring_1'); prt['joint_ring_1_port']=_r.intersect(box(100,300,0,130,-10,120)); prt['joint_ring_1_starboard']=_r.intersect(box(100,300,-130,0,-10,120))
-
-for k in('joint_ring_1_port','joint_ring_1_starboard'):
-    b=sorted(prt.pop(k).Solids(),key=lambda q:-q.Volume()); prt[k+'_side'],prt[k+'_floor']=b[0],b[1]
+if not X2D:    # the shaft sleeves cut ring 1 into sides and floors here; at the X2D joint they pass above it and it stays whole
+    _r=prt.pop('joint_ring_1'); prt['joint_ring_1_port']=_r.intersect(box(100,300,0,130,-10,120)); prt['joint_ring_1_starboard']=_r.intersect(box(100,300,-130,0,-10,120))
+    for k in('joint_ring_1_port','joint_ring_1_starboard'):
+        b=sorted(prt.pop(k).Solids(),key=lambda q:-q.Volume()); prt[k+'_side'],prt[k+'_floor']=b[0],b[1]

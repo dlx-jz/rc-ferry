@@ -1,7 +1,8 @@
 import pickle,trimesh,numpy as np,os,json
 from trimesh.transformations import rotation_matrix as R
 D=pickle.load(open('mesh.pkl','rb'));M=D['parts'];H=np.pi/2
-os.makedirs('out/print-parts',exist_ok=True)
+X2D=os.environ.get('PRINTER','').lower()=='x2d'; B,BZ=(250,250) if X2D else (216,218); OUT='out/print-parts-x2d' if X2D else 'out/print-parts'
+os.makedirs(OUT,exist_ok=True)
 up=R(-H,[0,1,0]); dn=R(H,[0,1,0]); fl=R(np.pi,[1,0,0]); I=np.eye(4)
 def ori(k):
     if k in('hull_1','transom'): return dn
@@ -22,9 +23,9 @@ for k,m in sorted(M.items()):
     elif k.startswith(('hull','transom','stern')): grey+=g
     else: cop+=g
     pre='LWPLA_grey__' if l else 'PETG_grey__' if k.startswith(('hull','transom','stern')) else 'PETG_copper__'
-    q.export(f'out/print-parts/{pre}{k}.stl')
-    fit=e[0]<=216 and e[1]<=216 and e[2]<=218
+    q.export(f'{OUT}/{pre}{k}.stl')
+    fit=e[0]<=B and e[1]<=B and e[2]<=BZ
     print(f'{k:32s} {e[0]:6.1f} {e[1]:6.1f} {e[2]:6.1f} base {base:6.1f}cm2 overhang>50deg {a[bad].sum()/100:6.1f}cm2 {"" if fit else "NOFIT"} {"" if m.is_watertight else "OPEN"}')
 print(f'filament g: grey PETG {grey:.0f} copper PETG {cop:.0f} LW-PLA {lw:.0f}')
 allp=[m for k,m in M.items() if not k.startswith('stand')]
-trimesh.util.concatenate(allp+list(D['kit'].values())).export('out/rc-ferry-rev-A-complete.stl')
+trimesh.util.concatenate(allp+list(D['kit'].values())).export(f'out/rc-ferry-rev-A-complete{"-x2d" if X2D else ""}.stl')

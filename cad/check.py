@@ -1,4 +1,4 @@
-import pickle,numpy as np,trimesh,math
+import pickle,numpy as np,trimesh,math,os
 D=pickle.load(open('mesh.pkl','rb')); M,K,O=D['parts'],D['kit'],D['outer']
 # masses g : PETG 1.27, LW-PLA foamed .6 ; thin shells solid, thick slabs = 2 walls + infill
 PET,LW=1.27,.60; I=[]
@@ -34,7 +34,7 @@ if sys.argv[1]=='float':
     for sgn in(-3,3): print('check trim',sgn,'buoyancy fore/aft of CG',round(fl(sgn,0)[1][0],1))
     t,z,c=bal(0); print('at rest: trim deg (bow up +)',round(t,2),'waterline above keel at CG',round(z+G[2],1))
     for h in(5,10,20,30,45,60,75): t2,z2,c2=bal(h); print('heel',h,'righting arm mm',round(-c2[1] if 0 else c2[1],1))
-    bow=M['hull_5']; print('hull outer ml',round(O.volume/1000)); sys.exit()
+    print('hull outer ml',round(O.volume/1000)); sys.exit()
 # collisions
 A={**M,**K}; keys=[k for k in A if not k.startswith('stand')]
 ok=[('coupler','shaft'),('tube','shaft'),('shaft','coupler'),('prop','shaft'),('coil','motor'),('coupler','motor'),('rudder_post','rudder_tube'),('servo','servo_horn'),('servo_horn','pushrod')]
@@ -49,4 +49,4 @@ for i,a in enumerate(keys):
 print('collisions',n)
 for k,m in M.items():
     e=sorted(m.extents); 
-    if e[2]>218 : print('TOO BIG',k,e)
+    if e[2]>(250 if os.environ.get('PRINTER','').lower()=='x2d' else 218): print('TOO BIG',k,e)
